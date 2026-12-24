@@ -1,0 +1,13 @@
+name: tunnel-report
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - pip=24.0
+  - pip:
+      - numpy==1.26.4
+      - scipy==1.11.4
+      - scikit-learn==1.6.1
+      - threadpoolctl==3.6.0
+      - pandas==2.2.3
+      - matplotlib==3.8.0
