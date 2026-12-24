@@ -1,0 +1,2 @@
+# Install in the same environment as the package requirements before TT training.
+openpyxl==3.1.5
