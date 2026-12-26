@@ -1,3 +1,0 @@
--r baselines/requirements-replay.txt
-pandas==2.2.3
-matplotlib==3.8.0
