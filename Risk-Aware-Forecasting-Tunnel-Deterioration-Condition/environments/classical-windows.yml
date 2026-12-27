@@ -1,0 +1,18 @@
+name: tunnel-classical
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - pip=24.0
+  - pip:
+      - numpy==1.26.4
+      - scipy==1.11.4
+      - scikit-learn==1.6.1
+      - threadpoolctl==3.6.0
+      - joblib==1.2.0
+      - cloudpickle==2.2.1
+      - future==0.18.3
+      - networkx==3.6.1
+      - tqdm==4.65.0
+      - six==1.16.0
+      - pandas==2.2.3

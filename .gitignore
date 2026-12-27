@@ -1,0 +1,49 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# MATLAB
+*.asv
+*.fig
+*.mex*
+slprj/
+codegen/
+
+# Environment
+.env
+.env.*
+*.local
+
+# Data
+data/
+datasets/
+raw_data/
+processed_data/
+
+# Results
+results/
+outputs/
+logs/
+runs/
+
+# Model weights
+checkpoints/
+weights/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+
+# Keys
+*.pem
+*.key
+*.id
+id_rsa
+id_ed25519

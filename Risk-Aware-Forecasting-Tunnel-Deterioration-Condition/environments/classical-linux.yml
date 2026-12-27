@@ -1,0 +1,10 @@
+name: tunnel-classical-linux
+channels:
+  - defaults
+dependencies:
+  - python=3.10
+  - pip=24.0
+  - pip:
+      - numpy==1.26.4
+      - pandas==2.2.3
+      - psutil==5.9.0
