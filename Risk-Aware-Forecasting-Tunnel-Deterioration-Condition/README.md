@@ -1,580 +1,91 @@
 # Risk-Aware Forecasting of Tunnel Deterioration Condition
 
-This repository contains the research materials,
-source code, and supplementary data for this study.
-# Risk-Aware Forecasting of Tunnel Deterioration Condition Using Temporal Transformers and Evidence-Adaptive Learning
+This release provides the **Temporal–Variate Dual-Branch Transformer (TVT)** baseline and the **TabICLv2** pretrained classifier used in the study. The TVT scripts reproduce the rows labeled *TVT* in Table 8 and *Base TVT* in Table 9. The TabICLv2 checkpoint is provided separately. The commands below evaluate the TVT baseline alone.
 
-## Overview
+## Contents
 
-This repository provides the experimental code, configurations, prepared inputs, model weights, prediction archives, and verification tools for reproducing the results presented in the paper:
+| Directory | Contents |
+| --- | --- |
+| [TVT](TVT/) | Model definition, training and inference code, prepared annual inputs, scoring labels and integrity checks |
+| [TVT-checkpoint](TVT-checkpoint/) | Five TVT checkpoints for each of 2023, 2024 and 2025, paired training records and a [SHA-256 index](TVT-checkpoint/index.csv) |
+| [TabICLv2](TabICLv2/) | Original `tabicl-classifier-v2-20260212.ckpt`, [source, license and loading example](TabICLv2/README.md) |
 
-**"Risk-Aware Forecasting of Tunnel Deterioration Condition Using Temporal Transformers and Evidence-Adaptive Learning."**
+The two types of checkpoint use different model architectures. The TVT runner uses only the files in `TVT/` and `TVT-checkpoint/`.
 
-The proposed framework, **TVT–RCEAL**, is designed for forecasting annual tunnel deterioration conditions while accounting for the distinct characteristics of tunnels with stable and changing condition histories.
+## Quick start
 
-The repository provides a complete experimental delivery package, covering data preparation, model execution, baseline comparisons, ablation studies, diagnostic experiments, and result reproduction.
+Run all commands from the directory containing this README. If you cloned the project, install [Git LFS](https://git-lfs.com/) and run `git lfs pull` in the repository to retrieve the TabICLv2 file. The full distribution ZIP already contains the model file.
 
-The implementation is organized to support three levels of reproducibility:
+The following command checks the released code, inputs, training records and all 16 checkpoints against [the manifest](TVT/sha256.json). It uses the Python standard library and does not load serialized models.
 
-1. **Replay:** Reproduce the reported evaluation metrics, confidence intervals, ablation results, and figures from archived predictions without retraining models.
-2. **Run-model:** Re-run the final TVT–RCEAL forecasting framework using the provided frozen model components and research inputs.
-3. **Train:** Independently retrain the baseline models and ablation configurations using the provided training pipelines.
-
-These three levels are designed to accommodate different computational resources and reproducibility requirements.
-
----
-
-## 1. Main Model and Experimental Results
-
-The primary forecasting model is **TVT–RCEAL**, with the final experimental configuration specified in:
-
-`config/trial35.json`
-
-The archived annual forecasting results are summarized below.
-
-| Year | Correct Predictions | Total Samples | Accuracy |
-|---|---:|---:|---:|
-| 2023 | 374 | 412 | 90.78% |
-| 2024 | 345 | 412 | 83.74% |
-| 2025 | 382 | 412 | 92.72% |
-
-**Important note on experimental interpretation:** The 2024 configuration was retrospectively selected using the results from that year. Therefore, the 2024 accuracy should not be interpreted as an independent test result obtained without any involvement in configuration selection.
-
-The repository also includes:
-- Twelve baseline models and two ensemble approaches (RME and CME).
-- Transformer-based and TVT-based ablation experiments.
-- Single-branch and fixed-weight fusion comparisons.
-- Disagreement-related and zero-residual diagnostic experiments.
-- Archived predictions and experimental records for reproducibility.
-
----
-
-## 2. Repository Structure
-
-The repository is organized as follows:
-
-```text
-.
-├── run.py
-├── run_chapter4.py
-├── verify_delivery.py
-│
-├── config/
-│   └── trial35.json
-│
-├── prepared/
-│
-├── model/
-│
-├── chapter4/
-│   ├── baselines/
-│   │   └── run.py
-│   │
-│   ├── ablation/
-│   │   └── run.py
-│   │
-│   ├── input_preparation/
-│   │   ├── rebuild_nti.py
-│   │   ├── refit_temporal_2025.py
-│   │   ├── prepare.py
-│   │   └── README.md
-│   │
-│   └── report_benchmarks.py
-│
-├── bundle/
-│   ├── model_code/
-│   ├── data/
-│   └── weights/
-│
-├── historical_upstream/
-│
-├── results/
-│
-├── reference/
-│
-├── environments/
-│
-├── verification/
-│
-├── tools/
-│
-├── SHA256SUMS.txt
-└── DELIVERY_SHA256.json
+```sh
+python -B TVT/run.py check
 ```
 
-### Main components
+For TVT, create an isolated CPU environment or use an existing one with the following versions.
 
-| Directory / File | Description |
-|---|---|
-| `run.py` | Main forecasting model execution entry point. |
-| `run_chapter4.py` | Experimental replay, model execution, and reporting workflows. |
-| `model/` | Main model implementation and fusion-related components. |
-| `config/` | Experimental configurations, including the final `trial35.json`. |
-| `prepared/` | Frozen inputs and prepared experimental data. |
-| `bundle/model_code/` | Packaged model implementation and supporting source code. |
-| `bundle/data/` | Packaged research data and model inputs. |
-| `bundle/weights/` | Frozen model weights and related components. |
-| `chapter4/baselines/` | Baseline training and evaluation pipelines. |
-| `chapter4/ablation/` | Training and evaluation pipelines for ablation experiments. |
-| `chapter4/input_preparation/` | Input reconstruction and auxiliary temporal-prior preparation. |
-| `historical_upstream/` | Historical upstream implementations, source code, weights, and associated licenses. |
-| `results/` | Archived predictions, experimental records, and configuration trajectories. |
-| `reference/` | Supporting experimental references and documentation. |
-| `environments/` | Environment specifications and verification utilities. |
-| `verification/` | Verification results from the delivered package. |
-
----
-
-## 3. Experimental Design
-
-The experimental implementation covers the following research components.
-
-### 3.1 Annual Forecasting and Uncertainty Evaluation
-
-The main forecasting pipeline is implemented through:
-
-- `run.py`
-- `run_chapter4.py`
-
-The final model uses the configuration in `config/trial35.json`.
-
-The evaluation workflow includes annual forecasting, paired performance evaluation, uncertainty analysis, and visualization.
-
-### 3.2 Baseline Comparisons
-
-The baseline experimental pipeline is implemented in:
-
-`chapter4/baselines/run.py`
-
-It supports twelve baseline models and two ensemble approaches:
-
-- RME
-- CME
-
-The baseline experiments include classical machine-learning models, neural-network-based models, and GPU-dependent models.
-
-Each formal baseline model group uses ten random seeds.
-
-The evaluation stage constructs the RME and CME ensemble results from the validation and test probabilities of the corresponding base models.
-
-### 3.3 Ablation Studies
-
-The ablation pipeline is implemented in:
-
-`chapter4/ablation/run.py`
-
-The experimental configurations include:
-
-- TT
-- A0
-- R3
-- A2
-
-A2 is a matched ablation configuration in which the temporal-change branch is removed.
-
-The three TVT experimental groups have complete archives of fifteen training runs each, corresponding to three forecasting years and five random seeds.
-
-The default TVT training configuration uses ten training epochs.
-
-### 3.4 Additional Diagnostic Experiments
-
-Additional experiments are implemented through:
-
-- `run_chapter4.py`
-- `model/`
-- `chapter4/report_benchmarks.py`
-
-They cover:
-
-- Single-branch comparisons.
-- Fixed-weight fusion.
-- Adaptive gating diagnostics.
-- Disagreement-related diagnostics.
-- Zero-residual diagnostics.
-
-The 2024 diagnostic experiments include:
-
-- `no-disagreement`
-- `zero-residual`
-
-These experiments help examine the behavior of the proposed forecasting and fusion framework under different diagnostic settings.
-
----
-
-## 4. Installation and Environment Setup
-
-The experiments are organized into task-specific Conda environments to avoid dependency conflicts between different model implementations.
-
-Before running any experiment, please read:
-
-`environments/README_环境安装.txt`
-
-The environment specifications should be followed according to the corresponding experimental task.
-
-The required environments include:
-
-- `tunnel-report`
-- `tunnel-main`
-- `tunnel-gpu`
-- `tunnel-classical`
-- `tunnel-neural-cpu`
-- `tunnel-classical-linux`
-- Additional teacher and upstream environments where required.
-
-**Important:** The Python interpreter specified in the original README files and individual experiment directories refers to the interpreter of the corresponding Conda environment.
-
-Make sure Conda is available from the command line before executing the commands below.
-
----
-
-## 5. Reproducing the Experiments
-
-All commands below should be executed from the repository root directory.
-
-### 5.1 Step 1: Verify the Delivery Package
-
-First, verify the integrity and completeness of the delivered files:
-
-```bash
-python -B verify_delivery.py
+```sh
+conda create -n tunnel-tvt python=3.8.19 pip=24.0 -y
+conda activate tunnel-tvt
+python -m pip install numpy==1.24.3
+python -m pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cpu
+python -B TVT/run.py infer --output runs/paper
 ```
 
-This verification checks the delivered package without installing additional dependencies or modifying existing Conda environments.
+The runner writes `runs/paper/metrics.csv` and one `predictions.csv` per year. Each prediction includes the tunnel identifier, last valid grade, fallback flag, predicted grade, four grade probabilities and three transition-direction probabilities. The direction columns are ordered as improvement, stability and deterioration. Use a new output directory for every run.
 
-### 5.2 Step 2: Replay the Archived Experimental Results
+To forecast 2024 without reading the target-year labels, run
 
-To reproduce the reported experimental results using the archived predictions:
-
-```bash
-conda run -n tunnel-report python -B run_chapter4.py replay --output runs/replay_all
+```sh
+python -B TVT/run.py infer --years 2024 --predict-only --output runs/forecast_2024
 ```
 
-This workflow reproduces:
+## TVT baseline results
 
-- Tables 4–11.
-- Figures 6–8.
-- A2 ablation results.
-- Single-branch comparisons.
-- Fixed-weight fusion comparisons.
-- Adaptive gating diagnostics.
+The model predicts the next year's recorded condition grade on a scale from 1 to 4. Each annual split contains 412 tunnels. TVT predicts 407 cases and the remaining five retain their most recent valid grade under the study's fallback rule. The scorer evaluates all 412 cases. For each tunnel, the runner averages the four-grade probability vectors across five seeds before selecting the most probable grade.
 
-This is the recommended starting point for researchers who want to verify the reported results without retraining the models.
+| Forecast year | Training examples | Correct / total | Overall accuracy | Macro-F1 | Changes correctly graded | Stable cases falsely flagged |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2023 | 1,626 | 342 / 412 | 83.01% | 76.47% | 8 | 43 |
+| 2024 | 2,033 | 325 / 412 | 78.88% | 72.73% | 9 | 18 |
+| 2025 | 2,440 | 358 / 412 | 86.89% | 85.41% | 3 | 32 |
 
-**Note:** Replay uses the frozen prediction archives. It does not perform model retraining.
+A change is counted as correctly graded only when the predicted grade matches the observed new grade. A false alarm occurs when the observed grade stays the same but the prediction changes.
 
-### 5.3 Step 3: Re-run the Final TVT–RCEAL Model
+## Model and training
 
-To execute the final forecasting model using the provided frozen components:
+[TVT](TVT/model.py) encodes relationships between variables, changes between historical observations and attributes that remain constant within a tunnel's observation window. The model combines these representations to predict condition grade and transition direction. The A0 baseline uses unit sample and task weights. The [training loop](TVT/engine.py) uses the same five seeds for each year.
 
-```bash
-conda run -n tunnel-main python -B run_chapter4.py run-model --output runs/model_all
+| Setting | Value |
+| --- | --- |
+| Hidden dimension, attention heads, encoder layers, feed-forward dimension | 32, 4, 1, 96 |
+| Dropout, ordinal loss coefficient | 0.10, 0.25 |
+| Optimizer, learning rate, weight decay | AdamW, 0.0008, 0.0001 |
+| Batch size, epochs, gradient clipping norm | 64, 10, 1.0 |
+| Seeds | 20260923, 20260924, 20260925, 20260926, 20260927 |
+
+The TVT weights were regenerated using the original inputs, settings and seeds and checked against the archived predictions. The [index](TVT-checkpoint/index.csv) marks these files as `refit_verified`. Each `.ckpt` is a native PyTorch checkpoint containing a `state_dict`, training configuration, year, seed and epoch count. Keep the matching `.json` record beside each checkpoint. This release retains the model tensors and only the configuration fields used by the baseline.
+
+To train on the supplied annual splits and reload the resulting weights, run
+
+```sh
+python -B TVT/run.py train --device cpu --output runs/trained
+python -B TVT/run.py infer --device cpu --weights runs/trained --output runs/reloaded
 ```
 
-Then verify the forecasting outputs:
+For a single year, add the same `--years` value to both commands. Annual features differ across splits. Load the checkpoint for the corresponding year.
 
-```bash
-conda run -n tunnel-main python -B tools/verify_results.py runs/model_all/forecast
+The reference retraining environment used Linux x86-64, an NVIDIA A100-SXM4-80GB, Python 3.10.20, NumPy 1.24.3, PyTorch 2.2.0 and CUDA 12.1. To use a compatible GPU, create the environment below and pass `--device cuda`. Training results can vary across hardware and software builds.
+
+```sh
+conda create -n tunnel-tvt-gpu -c pytorch -c nvidia -c defaults python=3.10.20 numpy=1.24.3 pytorch=2.2.0 pytorch-cuda=12.1 -y
+conda activate tunnel-tvt-gpu
 ```
 
-The execution generates:
+## Data and scope
 
-```text
-runs/model_all/
-├── forecast/
-├── no-disagreement/
-└── zero-residual/
-```
+The [annual splits](TVT/data/) are prepared from the U.S. National Tunnel Inventory. Each forecasting year has a separate input archive, feature layout and scoring archive. Training outcomes end in the preceding year. This release starts from these prepared inputs. Its reproducibility scope is the standalone TVT baseline. The separately distributed TabICLv2 file is the pretrained model named in the manuscript.
 
-This workflow retrains the residual head, calibration components, and gating mechanism using the packaged frozen components.
-
-**Important:** This workflow does not pretrain the backbone models from scratch.
-
-### 5.4 Step 4: Retrain the Ablation Models
-
-The ablation experiments can be retrained using the following commands.
-
-**Train TT:**
-
-```bash
-conda run -n tunnel-main python -B chapter4/ablation/run.py train --kind tt --output runs/tt_training
-```
-
-**Train the TVT ablation groups using GPU:**
-
-```bash
-conda run -n tunnel-gpu python -B chapter4/ablation/run.py train --kind tvt --device cuda --output runs/tvt_training
-```
-
-TVT training also supports CPU execution:
-
-```bash
-conda run -n neural-cpu python -B chapter4/ablation/run.py train --kind tvt --device cpu --output runs/tvt_training
-```
-
-The CPU alternative requires the corresponding neural CPU environment.
-
-After training, reproduce the ablation evaluation:
-
-```bash
-conda run -n tunnel-report python -B chapter4/ablation/run.py replay --tt-results runs/tt_training/tt --tvt-results runs/tvt_training/tvt --fusion-results runs/model_all/forecast --output runs/ablation_new
-```
-
-The default TVT configuration covers:
-
-- Three forecasting years.
-- Five random seeds per year.
-- Ten training epochs.
-- Three TVT experimental groups: A0, R3, and A2.
-
-The formal GPU training logs were generated using an NVIDIA A100 GPU.
-
-### 5.5 Step 5: Retrain the Baseline Models
-
-The baseline pipeline consists of preparation, verification, training, and evaluation stages.
-
-**Stage 1: Prepare the baseline experiments**
-
-```bash
-conda run -n tunnel-classical python -B chapter4/baselines/run.py stage --output work/baselines
-```
-
-**Stage 2: Verify the prepared experiments**
-
-```bash
-conda run -n tunnel-classical python -B chapter4/baselines/run.py check --work work/baselines
-```
-
-**Stage 3: Train classical models**
-
-```bash
-conda run -n tunnel-classical python -B chapter4/baselines/run.py train --work work/baselines --group classical-local
-```
-
-**Stage 4: Train CPU-based neural models**
-
-```bash
-conda run -n tunnel-neural-cpu python -B chapter4/baselines/run.py train --work work/baselines --group cpu-neural
-```
-
-**Stage 5: Train Linux-dependent classical models**
-
-For Linux environments, copy the repository and `work/baselines` to the Linux server.
-
-Prepare the required dependencies:
-
-- `vendor_classical_linux`
-- `vendor_xgb_cpu_linux`
-
-Then execute:
-
-```bash
-conda run -n tunnel-classical-linux python -B chapter4/baselines/run.py train --work work/baselines --group classical-linux
-```
-
-**Stage 6: Train GPU-based models**
-
-Train FTT:
-
-```bash
-conda run -n tunnel-gpu python -B chapter4/baselines/run.py train --work work/baselines --group ftt
-```
-
-Train TabPFN:
-
-```bash
-conda run -n tunnel-gpu python -B chapter4/baselines/run.py train --work work/baselines --group tabpfn
-```
-
-**Stage 7: Evaluate all baseline models**
-
-After completing the training stages, combine the outputs from different machines into the corresponding group directories under `work/baselines`.
-
-Then execute:
-
-```bash
-conda run -n tunnel-report python -B chapter4/baselines/run.py evaluate --work work/baselines --output runs/baselines_new
-```
-
-The formal baseline experiments use ten random seeds for each group. A single-seed trial should not be considered a reproduction of the reported baseline experiments.
-
-### 5.6 Step 6: Generate the Experimental Tables and Figures
-
-After completing the model, baseline, and ablation experiments, generate the corresponding results for Chapter 4:
-
-```bash
-conda run -n tunnel-report python -B run_chapter4.py report --predictions runs/model_all/forecast --diagnostics runs/model_all --baselines runs/baselines_new/summary_metrics.csv --ablation runs/ablation_new/ablation.json --output runs/report_new
-```
-
-**Important distinction:**
-
-- `replay` reproduces the archived experimental results.
-- `report` generates the experimental tables and figures using newly generated results.
-
-These two workflows serve different purposes and should not be confused.
-
----
-
-## 6. Optional: Reconstructing Research Inputs
-
-The repository also provides scripts for reconstructing selected research inputs and auxiliary temporal priors.
-
-These procedures are optional and are not required for the standard replay workflow.
-
-### 6.1 Reconstruct NTI Components and Inspection Histories
-
-```bash
-conda run -n tunnel-main python -B chapter4/input_preparation/rebuild_nti.py --output runs/nti_rebuilt
-```
-
-### 6.2 Refit the 2025 Auxiliary Temporal Prior
-
-```bash
-conda run -n tunnel-main python -B chapter4/input_preparation/refit_temporal_2025.py --output runs/prior2025_rebuilt
-```
-
-### 6.3 Prepare Reconstructed Inputs
-
-```bash
-conda run -n tunnel-main python -B chapter4/input_preparation/prepare.py --nti-archives runs/nti_rebuilt --temporal-2025 runs/prior2025_rebuilt --output runs/inputs_rebuilt
-```
-
-### 6.4 Re-run the Main Model Using Reconstructed Inputs
-
-```bash
-conda run -n tunnel-main python -B run.py --prepared-dir runs/inputs_rebuilt --years 2023 2024 2025 --output runs/model_rebuilt_inputs
-```
-
-The corresponding data-preparation procedures and sample-count information are documented in:
-
-- `chapter4/input_preparation/`
-- `bundle/data/tvt/`
-- `prepared/manifest.json`
-
-For further details, please refer to:
-
-`chapter4/input_preparation/README.md`
-
----
-
-## 7. Reproducibility Scope and Limitations
-
-To ensure transparency and facilitate independent verification, the following distinctions should be noted.
-
-### 7.1 What Is Included
-
-The delivered package contains:
-
-- Final model source code and training/fusion implementations.
-- Experimental configurations.
-- Frozen prepared inputs and labels.
-- Frozen model weights and auxiliary priors.
-- Archived prediction probabilities.
-- Baseline and ablation training pipelines.
-- Experimental evaluation and reporting scripts.
-- Historical upstream source packages and associated licenses.
-- File-integrity verification tools.
-
-### 7.2 What Is Not Reproduced from Scratch
-
-The package is a complete experimental reproduction package, but it is not a from-scratch pretraining package for every upstream model.
-
-In particular:
-
-1. The original modeling tensors are provided as fixed research inputs.
-2. Historical TabICLv2 prediction probabilities are provided as frozen inputs.
-3. Auxiliary temporal probabilities for 2022–2024 are provided as fixed research inputs.
-4. The historical hyperparameter-search process is not repeated in its entirety.
-5. The backbone models are not pretrained from scratch during the standard `run-model` workflow.
-
-The optional input reconstruction procedures provide additional reproducibility for selected data-preparation and auxiliary-prior components.
-
-For detailed methodological boundaries, consult:
-
-`chapter4/input_preparation/README.md`
-
-### 7.3 Computational Requirements
-
-Different experimental components require different computational resources.
-
-| Experimental Component | Environment | Hardware |
-|---|---|---|
-| Archived result replay | `tunnel-report` | CPU |
-| Final model execution | `tunnel-main` | CPU |
-| TT ablation training | `tunnel-main` | CPU |
-| TVT ablation training | `tunnel-gpu` | GPU |
-| Classical baseline training | `tunnel-classical` | CPU |
-| Neural baseline training | `tunnel-neural-cpu` | CPU |
-| FTT and TabPFN training | `tunnel-gpu` | GPU |
-| Result evaluation and reporting | `tunnel-report` | CPU |
-
-GPU-dependent environment installation may require internet access.
-
-The GPU environment was not fully retrained during the packaging and delivery process. The archived results and verification records are provided to support independent inspection.
-
----
-
-## 8. Output Directory Requirements
-
-All experiment output directories must not already exist before execution.
-
-For example:
-
-```bash
---output runs/replay_all
-```
-
-The directory `runs/replay_all` must not exist before running the command.
-
-This requirement applies to the replay, model execution, baseline, ablation, and reporting workflows.
-
-Please use different output directory names for separate experimental runs to avoid overwriting or mixing results.
-
----
-
-## 9. File Integrity and Verification
-
-Two checksum-related files are included in the repository:
-
-- `SHA256SUMS.txt`: Checksum manifest from the source package.
-- `DELIVERY_SHA256.json`: Checksum manifest generated for the complete delivered package.
-
-To verify the package:
-
-```bash
-python -B verify_delivery.py
-```
-
-The verification process does not install dependencies and does not modify the existing Conda environments.
-
-Additional verification records are available in:
-
-`verification/`
-
----
-
-## 10. Citation
-
-If you use this repository or its experimental implementation in your research, please cite the associated paper:
-
-```text
-[Authors]. (Year).
-Risk-Aware Forecasting of Tunnel Deterioration Condition
-Using Temporal Transformers and Evidence-Adaptive Learning.
-[Journal / Conference].
-[DOI]
-```
-
-The bibliographic information will be updated following publication.
-
----
-
-## 11. Acknowledgements
-
-This repository accompanies research on data-driven tunnel deterioration forecasting and risk-aware infrastructure management.
-
-We hope that the provided source code, experimental configurations, archived predictions, and reproduction workflows will facilitate independent verification and further research in intelligent infrastructure condition assessment and maintenance planning.
-
-For questions regarding the implementation or experimental reproduction, please contact the corresponding author.
 
 ---
 
